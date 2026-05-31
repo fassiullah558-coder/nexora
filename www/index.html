@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="Nexora"/>
+  <meta name="application-name" content="Nexora"/>
+  <meta name="theme-color" content="#4f46e5"/>
+  <meta name="description" content="Nexora – Your AI-powered personal OS"/>
+  <title>Nexora</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png"/>
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png"/>
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192x192.png"/>
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512x512.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<style>
+:root{
+  --primary:#4f46e5;--primary-light:#818cf8;--primary-container:#eef2ff;
+  --secondary:#14b8a6;--tertiary:#f59e0b;--error:#ef4444;
+  --green:#10b981;--purple:#8b5cf6;--blue:#3b82f6;--orange:#f97316;
+  --surface:#f1f5f9;--surface-container:#ffffff;
+  --on-surface:#0f172a;--on-surface-variant:#64748b;--outline:#e2e8f0;
+  --glass-bg:rgba(255,255,255,0.85);--glass-border:rgba(255,255,255,0.5);
+  --shadow:0 4px 24px rgba(15,23,42,0.08);
+  --nav-height:68px;--header-height:56px;--radius:16px;--radius-sm:12px;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);
+}
+[data-theme="dark"]{
+  --primary:#818cf8;--primary-container:rgba(79,70,229,0.25);--secondary:#2dd4bf;
+  --surface:#0f172a;--surface-container:#1e293b;
+  --on-surface:#f8fafc;--on-surface-variant:#94a3b8;--outline:#334155;
+  --glass-bg:rgba(30,41,59,0.9);--glass-border:rgba(255,255,255,0.08);
+  --shadow:0 4px 24px rgba(0,0,0,0.35);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  background:var(--surface);color:var(--on-surface);
+  display:flex;flex-direction:column;
+  padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);
+  padding-left:var(--safe-left);padding-right:var(--safe-right);
+}
+/* HEADER */
+.app-header{
+  height:var(--header-height);padding:0 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface-container);border-bottom:1px solid var(--outline);
+  flex-shrink:0;z-index:10;
+}
+.app-header h1{font-size:20px;font-weight:700;}
+.header-actions{display:flex;gap:4px;}
+.icon-btn{
+  width:40px;height:40px;border:none;background:transparent;
+  border-radius:10px;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;color:var(--on-surface-variant);transition:all 0.15s;
+}
+.icon-btn:active{background:var(--primary-container);color:var(--primary);}
+.logo-mark{
+  width:32px;height:32px;background:linear-gradient(135deg,#4f46e5,#14b8a6);
+  border-radius:9px;display:flex;align-items:center;justify-content:center;
+  color:white;font-weight:800;font-size:17px;flex-shrink:0;
+  box-shadow:0 2px 8px rgba(79,70,229,0.35);
+}
+/* CONTENT */
+.app-content{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  padding:16px;padding-bottom:16px;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+}
+.screen{display:none;}
+.screen.active{display:block;animation:fadeIn 0.22s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+/* TYPOGRAPHY */
+.greeting{font-size:26px;font-weight:700;line-height:1.2;margin-bottom:4px;}
+.tagline{font-size:13px;color:var(--on-surface-variant);margin-bottom:20px;}
+.section-title{font-size:15px;font-weight:700;margin-bottom:12px;margin-top:4px;}
+/* CARDS */
+.glass-card{
+  background:var(--glass-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);border-radius:var(--radius);
+  padding:16px;box-shadow:var(--shadow);margin-bottom:20px;position:relative;overflow:hidden;
+}
+.glass-card.gradient-border{border:1.5px solid transparent;background-clip:padding-box;}
+.glass-card.gradient-border::before{
+  content:'';position:absolute;inset:0;border-radius:var(--radius);padding:1.5px;
+  background:linear-gradient(135deg,#4f46e5,#14b8a6);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;
+}
+.card{
+  background:var(--surface-container);border:1px solid var(--outline);
+  border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;
+  transition:all 0.15s;
+}
+.card:active{transform:scale(0.985);}
+.card-row{display:flex;align-items:center;gap:10px;}
+.card-time{font-size:12px;font-weight:600;color:var(--primary);min-width:48px;}
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.stat-card{
+  background:var(--surface-container);border:1px solid var(--outline);
+  border-radius:var(--radius);padding:12px;text-align:center;
+}
+.stat-icon{font-size:22px;margin-bottom:6px;}
+.stat-value{font-size:16px;font-weight:700;}
+.stat-label{font-size:11px;color:var(--on-surface-variant);}
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px;}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:8px 14px;background:var(--surface-container);
+  border:1px solid var(--outline);border-radius:999px;
+  font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;
+  color:var(--on-surface);font-family:inherit;
+}
+.chip:active{background:var(--primary-container);border-color:var(--primary);color:var(--primary);}
+/* BUTTONS */
+.btn-text{
+  background:none;border:none;color:var(--primary);
+  font-weight:600;font-size:14px;cursor:pointer;padding:6px 0;font-family:inherit;
+}
+.btn-primary{
+  background:var(--primary);color:white;border:none;
+  padding:13px 20px;border-radius:var(--radius-sm);
+  font-weight:600;font-size:14px;cursor:pointer;font-family:inherit;
+  width:100%;margin-top:8px;transition:all 0.15s;
+}
+.btn-primary:active{filter:brightness(0.9);}
+.btn-secondary{
+  background:var(--surface-container);color:var(--on-surface);
+  border:1px solid var(--outline);padding:11px 20px;
+  border-radius:var(--radius-sm);font-weight:500;font-size:14px;
+  cursor:pointer;font-family:inherit;width:100%;margin-top:8px;
+}
+/* FAB */
+.fab{
+  position:fixed;bottom:calc(var(--nav-height) + var(--safe-bottom) + 16px);right:20px;
+  width:54px;height:54px;border-radius:16px;background:var(--primary);
+  color:white;border:none;box-shadow:0 6px 20px rgba(79,70,229,0.45);
+  cursor:pointer;display:none;align-items:center;justify-content:center;z-index:20;
+  transition:transform 0.2s;
+}
+.fab.visible{display:flex;}
+.fab:active{transform:scale(0.92);}
+/* NAV */
+.bottom-nav{
+  height:calc(var(--nav-height) + var(--safe-bottom));
+  padding-bottom:var(--safe-bottom);background:var(--surface-container);
+  border-top:1px solid var(--outline);
+  display:flex;justify-content:space-around;align-items:flex-start;
+  padding-top:6px;padding-left:2px;padding-right:2px;flex-shrink:0;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:6px 2px;border:none;background:none;cursor:pointer;
+  color:var(--on-surface-variant);font-family:inherit;font-size:10px;font-weight:500;
+  border-radius:12px;transition:all 0.15s;-webkit-user-select:none;user-select:none;
+}
+.nav-item .material-symbols-outlined{font-size:22px;}
+.nav-item.active{color:var(--primary);}
+.nav-item.active .nav-dot{background:var(--primary);}
+.nav-dot{
+  width:4px;height:4px;border-radius:2px;background:transparent;
+  margin-top:1px;transition:all 0.2s;
+}
+/* AI header */
+.ai-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.ai-header .material-symbols-outlined{color:var(--primary);font-size:20px;}
+.ai-header span{font-weight:700;font-size:15px;}
+/* ======================== TASKS ======================== */
+.tasks-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.view-tabs{display:flex;gap:0;background:var(--surface-container);border:1px solid var(--outline);border-radius:10px;overflow:hidden;}
+.view-tab{
+  flex:1;padding:7px 0;border:none;background:none;font-size:12px;font-weight:500;
+  cursor:pointer;font-family:inherit;color:var(--on-surface-variant);transition:all 0.15s;
+}
+.view-tab.active{background:var(--primary);color:white;}
+/* List view */
+.task-list{display:none;}
+.task-list.active{display:block;}
+.task-item{
+  display:flex;align-items:flex-start;gap:12px;
+  background:var(--surface-container);border:1px solid var(--outline);
+  border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;
+  transition:all 0.15s;
+}
+.task-item:active{transform:scale(0.985);}
+.task-checkbox{
+  width:22px;height:22px;border-radius:6px;border:2px solid var(--outline);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;margin-top:1px;transition:all 0.2s;
+}
+.task-checkbox.checked{background:var(--primary);border-color:var(--primary);color:white;font-size:13px;}
+.task-text{flex:1;}
+.task-title{font-size:14px;font-weight:500;}
+.task-title.done-text{text-decoration:line-through;opacity:0.5;}
+.task-meta{font-size:11px;color:var(--on-surface-variant);margin-top:3px;}
+.task-priority{
+  font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;
+}
+.priority-high{background:rgba(239,68,68,0.12);color:#ef4444;}
+.priority-med{background:rgba(245,158,11,0.12);color:#d97706;}
+.priority-low{background:rgba(16,185,129,0.12);color:#10b981;}
+.task-delete-btn{
+  width:28px;height:28px;border:none;background:none;cursor:pointer;
+  color:var(--on-surface-variant);display:flex;align-items:center;justify-content:center;
+  border-radius:8px;font-size:18px;flex-shrink:0;
+}
+.task-delete-btn:active{background:rgba(239,68,68,0.1);color:var(--error);}
+/* Kanban view */
+.kanban-view{display:none;}
+.kanban-view.active{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.kanban-col{background:var(--surface-container);border:1px solid var(--outline);border-radius:var(--radius-sm);padding:10px;}
+.kanban-col-title{
+  font-size:10px;font-weight:700;text-transform:uppercase;
+  color:var(--on-surface-variant);margin-bottom:8px;letter-spacing:0.5px;
+}
+.kanban-card{
+  background:var(--surface);border:1px solid var(--outline);
+  border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px;font-weight:500;
+  border-left:3px solid var(--blue);line-height:1.4;
+}
+.kanban-card.urgent{border-left-color:var(--error);}
+.kanban-card.done-card{opacity:0.6;text-decoration:line-through;border-left-color:var(--green);}
+.kanban-due{font-size:10px;color:var(--on-surface-variant);margin-top:4px;font-weight:400;}
+/* Calendar view */
+.calendar-view{display:none;}
+.calendar-view.active{display:block;}
+.cal-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:2px;
+  margin-bottom:16px;
+}
+.cal-header{font-size:11px;font-weight:600;color:var(--on-surface-variant);text-align:center;padding:4px 0;}
+.cal-day{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  font-size:13px;border-radius:8px;cursor:pointer;position:relative;
+}
+.cal-day:active{background:var(--primary-container);}
+.cal-day.today{background:var(--primary);color:white;font-weight:700;}
+.cal-day.has-task::after{
+  content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+  width:4px;height:4px;border-radius:2px;background:var(--secondary);
+}
+.cal-day.today.has-task::after{background:white;}
+.cal-day.other-month{opacity:0.3;}
+.cal-month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.cal-month-nav button{
+  width:34px;height:34px;border:1px solid var(--outline);background:var(--surface-container);
+  border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--on-surface);
+}
+.cal-month-title{font-size:15px;font-weight:700;}
+.cal-tasks-today{margin-top:4px;}
+/* Add task modal */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:50;
+  display:none;align-items:flex-end;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.modal-overlay.open{display:flex;}
+.modal-sheet{
+  background:var(--surface-container);border-radius:24px 24px 0 0;
+  padding:20px 20px 32px;width:100%;max-height:85vh;overflow-y:auto;
+  animation:slideUp 0.25s ease;
+}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-handle{width:40px;height:4px;background:var(--outline);border-radius:2px;margin:0 auto 20px;}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:16px;}
+.form-label{font-size:13px;font-weight:600;color:var(--on-surface-variant);margin-bottom:6px;display:block;}
+.form-input{
+  width:100%;padding:12px 14px;border:1.5px solid var(--outline);
+  border-radius:var(--radius-sm);background:var(--surface);
+  color:var(--on-surface);font-family:inherit;font-size:15px;margin-bottom:14px;
+}
+.form-input:focus{outline:none;border-color:var(--primary);}
+select.form-input{appearance:none;-webkit-appearance:none;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+/* ======================== NOTES ======================== */
+.notes-search{
+  display:flex;align-items:center;gap:8px;
+  background:var(--surface-container);border:1.5px solid var(--outline);
+  border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:14px;
+}
+.notes-search input{
+  flex:1;border:none;background:none;font-family:inherit;font-size:14px;
+  color:var(--on-surface);
+}
+.notes-search input:focus{outline:none;}
+.notes-search .material-symbols-outlined{color:var(--on-surface-variant);font-size:20px;}
+.note-card{
+  background:var(--surface-container);border:1px solid var(--outline);
+  border-radius:var(--radius);padding:14px;margin-bottom:10px;cursor:pointer;
+  transition:all 0.15s;
+}
+.note-card:active{transform:scale(0.985);}
+.note-title{font-size:15px;font-weight:600;margin-bottom:4px;}
+.note-preview{font-size:13px;color:var(--on-surface-variant);line-height:1.5;margin-bottom:8px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.note-meta{font-size:11px;color:var(--on-surface-variant);display:flex;gap:8px;flex-wrap:wrap;}
+.note-tag{
+  background:var(--primary-container);color:var(--primary);
+  padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600;
+}
+/* Note editor */
+.note-editor{display:none;}
+.note-editor.active{display:flex;flex-direction:column;height:100%;}
+.editor-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.editor-title-input{
+  flex:1;border:none;background:none;font-size:19px;font-weight:700;
+  color:var(--on-surface);font-family:inherit;
+}
+.editor-title-input:focus{outline:none;}
+.editor-body{
+  width:100%;min-height:200px;border:none;background:none;
+  font-family:inherit;font-size:14px;color:var(--on-surface);
+  line-height:1.7;resize:none;
+}
+.editor-body:focus{outline:none;}
+.editor-tags-input{
+  border:none;background:none;font-family:inherit;font-size:12px;
+  color:var(--on-surface-variant);width:100%;
+}
+.editor-tags-input:focus{outline:none;}
+.notes-list-view{}
+/* ======================== FINANCE ======================== */
+.balance-card{
+  background:linear-gradient(135deg,#4f46e5,#14b8a6);color:white;
+  border-radius:var(--radius);padding:20px;margin-bottom:16px;
+}
+.balance-amount{font-size:32px;font-weight:800;margin:8px 0 4px;}
+.balance-label{font-size:12px;opacity:0.85;}
+.balance-sub{display:flex;gap:20px;margin-top:12px;}
+.balance-sub-item{flex:1;}
+.balance-sub-item span{font-size:11px;opacity:0.8;display:block;}
+.balance-sub-item strong{font-size:15px;}
+.progress-bar{height:6px;background:rgba(255,255,255,0.25);border-radius:3px;margin-top:14px;overflow:hidden;}
+.progress-fill{height:100%;background:white;border-radius:3px;transition:width 0.5s ease;}
+.budget-pct{font-size:11px;margin-top:6px;opacity:0.85;}
+.category-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 0;border-bottom:1px solid var(--outline);font-size:14px;
+}
+.category-bar{flex:1;height:6px;background:var(--outline);border-radius:3px;overflow:hidden;}
+.category-bar span{display:block;height:100%;border-radius:3px;transition:width 0.4s;}
+.transaction-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface-container);border:1px solid var(--outline);
+  border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;
+}
+.txn-icon{
+  width:38px;height:38px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:18px;flex-shrink:0;
+}
+.txn-info{flex:1;}
+.txn-name{font-size:14px;font-weight:500;}
+.txn-date{font-size:11px;color:var(--on-surface-variant);}
+.txn-amount{font-size:15px;font-weight:700;}
+.txn-amount.income{color:var(--green);}
+.txn-amount.expense{color:var(--error);}
+.finance-tabs{display:flex;gap:0;background:var(--surface-container);border:1px solid var(--outline);border-radius:10px;overflow:hidden;margin-bottom:14px;}
+.finance-tab{flex:1;padding:8px 0;border:none;background:none;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;color:var(--on-surface-variant);}
+.finance-tab.active{background:var(--primary);color:white;}
+/* ======================== GOALS ======================== */
+.goal-item{
+  background:var(--surface-container);border:1px solid var(--outline);
+  border-radius:var(--radius);padding:14px;margin-bottom:10px;
+}
+.goal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.goal-name{font-size:15px;font-weight:600;}
+.goal-pct{font-size:13px;font-weight:700;color:var(--primary);}
+.goal-bar{height:8px;background:var(--outline);border-radius:4px;overflow:hidden;margin-bottom:6px;}
+.goal-bar-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:4px;transition:width 0.5s ease;}
+.goal-deadline{font-size:11px;color:var(--on-surface-variant);}
+.goal-actions{display:flex;gap:8px;margin-top:10px;}
+.goal-btn{
+  flex:1;padding:7px;border:1px solid var(--outline);background:var(--surface);
+  border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;
+  color:var(--on-surface);text-align:center;
+}
+.goal-btn:active{background:var(--primary-container);color:var(--primary);}
+/* Habits */
+.habit-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface-container);border:1px solid var(--outline);
+  border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;
+  transition:all 0.15s;
+}
+.habit-check{
+  width:26px;height:26px;border-radius:7px;border:2px solid var(--outline);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;transition:all 0.2s;font-size:14px;
+}
+.habit-check.done{background:var(--secondary);border-color:var(--secondary);color:white;}
+.habit-name{flex:1;font-size:14px;font-weight:500;}
+.streak{font-size:12px;font-weight:700;color:var(--tertiary);}
+/* ======================== AI ======================== */
+#screen-ai{display:none;flex-direction:column;height:100%;}
+#screen-ai.active{display:flex;}
+.chat-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;}
+.chat-messages{display:flex;flex-direction:column;gap:12px;}
+.bubble{
+  max-width:85%;padding:11px 14px;border-radius:16px;
+  font-size:14px;line-height:1.55;word-break:break-word;
+}
+.bubble.user{
+  align-self:flex-end;background:var(--primary);color:white;
+  border-bottom-right-radius:4px;
+}
+.bubble.ai-bubble{
+  align-self:flex-start;background:var(--surface-container);
+  border:1px solid var(--outline);border-bottom-left-radius:4px;
+}
+.ai-name{font-weight:700;font-size:12px;color:var(--primary);margin-bottom:5px;}
+.typing-indicator{display:flex;gap:4px;align-items:center;padding:4px 0;}
+.typing-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--on-surface-variant);
+  animation:typingBounce 1.2s infinite;
+}
+.typing-dot:nth-child(2){animation-delay:0.2s;}
+.typing-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+.chat-quick-chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none;}
+.chat-quick-chips::-webkit-scrollbar{display:none;}
+.chat-input-bar{
+  display:flex;gap:8px;padding:10px 0 4px;border-top:1px solid var(--outline);
+}
+.chat-input{
+  flex:1;padding:11px 14px;border:1.5px solid var(--outline);
+  border-radius:24px;background:var(--surface-container);
+  font-family:inherit;font-size:15px;color:var(--on-surface);
+}
+.chat-input:focus{outline:none;border-color:var(--primary);}
+.send-btn{
+  width:44px;height:44px;border-radius:50%;background:var(--primary);
+  color:white;border:none;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;transition:all 0.15s;
+}
+.send-btn:active{filter:brightness(0.88);}
+/* ======================== PROFILE ======================== */
+.profile-header{text-align:center;padding:20px 0 16px;}
+.avatar{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,#4f46e5,#14b8a6);
+  margin:0 auto 12px;display:flex;align-items:center;justify-content:center;
+  color:white;font-size:32px;
+}
+
+.profile-list{list-style:none;margin-top:4px;}
+.profile-list li{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 2px;border-bottom:1px solid var(--outline);
+  cursor:pointer;font-size:15px;transition:all 0.1s;
+}
+.profile-list li:active{color:var(--primary);}
+.profile-list li .material-symbols-outlined{color:var(--primary);font-size:22px;}
+.profile-list li .li-arrow{margin-left:auto;color:var(--on-surface-variant);font-size:18px;}
+/* ======================== TOAST ======================== */
+.toast{
+  position:fixed;bottom:calc(var(--nav-height) + var(--safe-bottom) + 12px);
+  left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--on-surface);color:var(--surface-container);
+  padding:10px 18px;border-radius:999px;font-size:13px;font-weight:500;
+  z-index:100;opacity:0;transition:all 0.25s;white-space:nowrap;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+/* NOTIFICATION BADGE */
+.notif-badge{
+  position:absolute;top:6px;right:6px;
+  width:8px;height:8px;border-radius:50%;background:var(--error);
+}
+/* EMPTY STATE */
+.empty-state{
+  text-align:center;padding:40px 20px;color:var(--on-surface-variant);
+}
+.empty-state .material-symbols-outlined{font-size:48px;margin-bottom:12px;display:block;opacity:0.4;}
+.empty-state p{font-size:14px;}
+/* PROFILE SETTINGS MODAL */
+.settings-panel{
+  position:fixed;inset:0;background:var(--surface-container);z-index:60;
+  display:none;flex-direction:column;
+  padding-top:var(--safe-top);
+}
+.settings-panel.open{display:flex;}
+.settings-header{
+  height:var(--header-height);padding:0 16px;
+  display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid var(--outline);flex-shrink:0;
+}
+.settings-header h2{font-size:17px;font-weight:700;}
+.settings-body{flex:1;overflow-y:auto;padding:20px 16px;}
+.settings-section{margin-bottom:24px;}
+.settings-section-title{font-size:12px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;}
+.settings-item{
+  display:flex;align-items:center;gap:14px;
+  background:var(--surface);border:1px solid var(--outline);
+  border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;
+}
+.settings-item label{flex:1;font-size:14px;font-weight:500;cursor:pointer;}
+/* Toggle switch */
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{
+  position:absolute;inset:0;background:var(--outline);border-radius:12px;
+  cursor:pointer;transition:all 0.2s;
+}
+.toggle-slider::before{
+  content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;
+  background:white;border-radius:50%;transition:all 0.2s;
+}
+.toggle input:checked + .toggle-slider{background:var(--primary);}
+.toggle input:checked + .toggle-slider::before{transform:translateX(20px);}
+/* AGENDA quick-add */
+.agenda-item{
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface-container);border:1px solid var(--outline);
+  border-radius:var(--radius-sm);padding:11px 14px;margin-bottom:8px;
+}
+.agenda-time{font-size:12px;font-weight:600;color:var(--primary);min-width:46px;}
+.agenda-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex-shrink:0;}
+.agenda-title{font-size:14px;flex:1;}
+.agenda-delete{border:none;background:none;cursor:pointer;color:var(--on-surface-variant);font-size:18px;padding:2px;}
+/* ======================== NOTIFICATIONS PANEL ======================== */
+.notif-panel{
+  position:fixed;top:calc(var(--header-height) + var(--safe-top));right:0;
+  width:min(320px,90vw);background:var(--surface-container);
+  border:1px solid var(--outline);border-radius:0 0 0 var(--radius);
+  box-shadow:var(--shadow);z-index:40;max-height:60vh;overflow-y:auto;
+  display:none;
+}
+.notif-panel.open{display:block;}
+.notif-panel-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;}
+.notif-panel-header h3{font-size:15px;font-weight:700;}
+.notif-item{
+  display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--outline);
+  cursor:pointer;
+}
+.notif-item:active{background:var(--surface);}
+.notif-icon{font-size:20px;flex-shrink:0;margin-top:2px;}
+.notif-text{flex:1;}
+.notif-title{font-size:13px;font-weight:600;}
+.notif-desc{font-size:12px;color:var(--on-surface-variant);margin-top:2px;}
+.notif-time{font-size:11px;color:var(--on-surface-variant);margin-top:4px;}
+.notif-unread{background:rgba(79,70,229,0.06);}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- NOTIFICATIONS PANEL -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-panel-header">
+    <h3>Notifications</h3>
+    <button class="icon-btn" onclick="closeNotifPanel()"><span class="material-symbols-outlined">close</span></button>
+  </div>
+  <div class="notif-item notif-unread">
+    <div class="notif-icon">✅</div>
+    <div class="notif-text">
+      <div class="notif-title">Task Due Today</div>
+      <div class="notif-desc">Finish report is due in 2 hours</div>
+      <div class="notif-time">Just now</div>
+    </div>
+  </div>
+  <div class="notif-item notif-unread">
+    <div class="notif-icon">🎯</div>
+    <div class="notif-text">
+      <div class="notif-title">Goal Progress</div>
+      <div class="notif-desc">You're 80% toward your 5K goal!</div>
+      <div class="notif-time">1 hour ago</div>
+    </div>
+  </div>
+  <div class="notif-item">
+    <div class="notif-icon">💰</div>
+    <div class="notif-text">
+      <div class="notif-title">Budget Alert</div>
+      <div class="notif-desc">You've used 74% of your monthly budget</div>
+      <div class="notif-time">3 hours ago</div>
+    </div>
+  </div>
+  <div class="notif-item">
+    <div class="notif-icon">🔥</div>
+    <div class="notif-text">
+      <div class="notif-title">Habit Streak</div>
+      <div class="notif-desc">Don't break your morning meditation streak!</div>
+      <div class="notif-time">This morning</div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS PANELS -->
+<div class="settings-panel" id="settingsPanel">
+  <div class="settings-header">
+    <button class="icon-btn" onclick="closeSettings()"><span class="material-symbols-outlined">arrow_back</span></button>
+    <h2 id="settingsTitle">Settings</h2>
+  </div>
+  <div class="settings-body" id="settingsBody"></div>
+</div>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-overlay" id="addTaskModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Task</div>
+    <label class="form-label">Task Title *</label>
+    <input class="form-input" id="taskTitleInput" placeholder="What needs to be done?" maxlength="80"/>
+    <div class="form-row">
+      <div>
+        <label class="form-label">Priority</label>
+        <select class="form-input" id="taskPriorityInput">
+          <option value="high">🔴 High</option>
+          <option value="med" selected>🟡 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Due Date</label>
+        <input class="form-input" id="taskDueInput" type="date"/>
+      </div>
+    </div>
+    <label class="form-label">Status</label>
+    <select class="form-input" id="taskStatusInput">
+      <option value="todo">To Do</option>
+      <option value="inprogress">In Progress</option>
+      <option value="done">Done</option>
+    </select>
+    <button class="btn-primary" onclick="submitTask()">Add Task</button>
+    <button class="btn-secondary" onclick="closeModal('addTaskModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ADD NOTE MODAL -->
+<div class="modal-overlay" id="addNoteModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">New Note</div>
+    <label class="form-label">Title *</label>
+    <input class="form-input" id="noteTitleInput" placeholder="Note title..." maxlength="80"/>
+    <label class="form-label">Content</label>
+    <textarea class="form-input" id="noteBodyInput" placeholder="Write your note..." rows="5" style="resize:none;"></textarea>
+    <label class="form-label">Tags (comma separated)</label>
+    <input class="form-input" id="noteTagsInput" placeholder="#work, #ideas"/>
+    <button class="btn-primary" onclick="submitNote()">Save Note</button>
+    <button class="btn-secondary" onclick="closeModal('addNoteModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ADD EXPENSE MODAL -->
+<div class="modal-overlay" id="addExpenseModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="expenseModalTitle">Add Transaction</div>
+    <label class="form-label">Description *</label>
+    <input class="form-input" id="expenseNameInput" placeholder="What was this for?"/>
+    <div class="form-row">
+      <div>
+        <label class="form-label">Amount ($) *</label>
+        <input class="form-input" id="expenseAmountInput" type="number" placeholder="0.00" min="0" step="0.01"/>
+      </div>
+      <div>
+        <label class="form-label">Type</label>
+        <select class="form-input" id="expenseTypeInput">
+          <option value="expense">💸 Expense</option>
+          <option value="income">💰 Income</option>
+        </select>
+      </div>
+    </div>
+    <label class="form-label">Category</label>
+    <select class="form-input" id="expenseCategoryInput">
+      <option value="🍕 Dining">🍕 Dining</option>
+      <option value="🏠 Housing">🏠 Housing</option>
+      <option value="🚗 Transport">🚗 Transport</option>
+      <option value="🛍️ Shopping">🛍️ Shopping</option>
+      <option value="💊 Health">💊 Health</option>
+      <option value="🎮 Entertainment">🎮 Entertainment</option>
+      <option value="📚 Education">📚 Education</option>
+      <option value="💰 Salary">💰 Salary</option>
+      <option value="🔧 Other">🔧 Other</option>
+    </select>
+    <button class="btn-primary" onclick="submitExpense()">Save</button>
+    <button class="btn-secondary" onclick="closeModal('addExpenseModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ADD GOAL MODAL -->
+<div class="modal-overlay" id="addGoalModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Goal</div>
+    <label class="form-label">Goal Title *</label>
+    <input class="form-input" id="goalTitleInput" placeholder="What do you want to achieve?"/>
+    <div class="form-row">
+      <div>
+        <label class="form-label">Emoji</label>
+        <input class="form-input" id="goalEmojiInput" placeholder="🎯" maxlength="2"/>
+      </div>
+      <div>
+        <label class="form-label">Deadline</label>
+        <input class="form-input" id="goalDeadlineInput" type="date"/>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="submitGoal()">Add Goal</button>
+    <button class="btn-secondary" onclick="closeModal('addGoalModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ADD HABIT MODAL -->
+<div class="modal-overlay" id="addHabitModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Habit</div>
+    <label class="form-label">Habit Name *</label>
+    <input class="form-input" id="habitNameInput" placeholder="e.g. Read 30 minutes"/>
+    <label class="form-label">Emoji</label>
+    <input class="form-input" id="habitEmojiInput" placeholder="📚" maxlength="2"/>
+    <button class="btn-primary" onclick="submitHabit()">Add Habit</button>
+    <button class="btn-secondary" onclick="closeModal('addHabitModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ADD AGENDA MODAL -->
+<div class="modal-overlay" id="addAgendaModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add to Agenda</div>
+    <label class="form-label">Event Title *</label>
+    <input class="form-input" id="agendaTitleInput" placeholder="Meeting, call, etc."/>
+    <label class="form-label">Time</label>
+    <input class="form-input" id="agendaTimeInput" type="time"/>
+    <button class="btn-primary" onclick="submitAgenda()">Add Event</button>
+    <button class="btn-secondary" onclick="closeModal('addAgendaModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-overlay" id="editProfileModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Profile</div>
+    <label class="form-label">Full Name</label>
+    <input class="form-input" id="profileNameInput" placeholder="Your name"/>
+    <label class="form-label">Email</label>
+    <input class="form-input" id="profileEmailInput" type="email" placeholder="your@email.com"/>
+    <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
+    <button class="btn-secondary" onclick="closeModal('editProfileModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- GOAL PROGRESS MODAL -->
+<div class="modal-overlay" id="goalProgressModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Update Progress</div>
+    <label class="form-label">Progress: <span id="progressLabel">0</span>%</label>
+    <input type="range" id="progressSlider" min="0" max="100" value="0"
+      style="width:100%;accent-color:var(--primary);margin-bottom:16px;"
+      oninput="document.getElementById('progressLabel').textContent=this.value"/>
+    <button class="btn-primary" onclick="saveGoalProgress()">Update</button>
+    <button class="btn-secondary" onclick="closeModal('goalProgressModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- APP HEADER -->
+<header class="app-header">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="logo-mark">N</div>
+    <h1 id="screen-title">Nexora</h1>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="theme-toggle" aria-label="Toggle theme">
+      <span class="material-symbols-outlined">dark_mode</span>
+    </button>
+    <button id="headerInstallBtn" aria-label="Install app" style="
+      display:flex;align-items:center;gap:5px;
+      background:linear-gradient(135deg,#4f46e5,#14b8a6);color:white;border:none;
+      padding:7px 13px;border-radius:10px;font-size:12px;font-weight:700;
+      cursor:pointer;font-family:inherit;transition:all 0.15s;
+      box-shadow:0 2px 8px rgba(79,70,229,0.35);letter-spacing:0.2px;
+    ">
+      <span class="material-symbols-outlined" style="font-size:16px;">install_mobile</span>
+      Install APK
+    </button>
+    <button class="icon-btn" id="notifBtn" aria-label="Notifications" style="position:relative;">
+      <span class="material-symbols-outlined">notifications</span>
+      <div class="notif-badge"></div>
+    </button>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main class="app-content" id="appContent">
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <p class="greeting" id="greeting">Good morning 👋</p>
+    <p class="tagline">Organize Today. Achieve Tomorrow.</p>
+    <div class="glass-card gradient-border">
+      <div class="ai-header">
+        <span class="material-symbols-outlined">auto_awesome</span>
+        <span>AI Daily Insight</span>
+      </div>
+      <p id="aiInsight" style="font-size:14px;line-height:1.65;margin-bottom:10px;">
+        Loading your daily insight...
+      </p>
+      <button class="btn-text" onclick="navigate('ai')">Ask AI →</button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <h2 class="section-title" style="margin-bottom:0;">Today's Agenda</h2>
+      <button class="btn-text" style="font-size:12px;" onclick="openModal('addAgendaModal')">+ Add</button>
+    </div>
+    <div id="agendaList"></div>
+    <div class="stats-row" id="homeStats">
+      <div class="stat-card" onclick="navigate('tasks')" style="cursor:pointer;">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value" id="statTasks">0</div>
+        <div class="stat-label">Tasks Due</div>
+      </div>
+      <div class="stat-card" onclick="navigate('goals')" style="cursor:pointer;">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-value" id="statGoals">0%</div>
+        <div class="stat-label">Goals Avg</div>
+      </div>
+      <div class="stat-card" onclick="navigate('finance')" style="cursor:pointer;">
+        <div class="stat-icon">💰</div>
+        <div class="stat-value" id="statSpent">$0</div>
+        <div class="stat-label">Today Spent</div>
+      </div>
+    </div>
+    <h2 class="section-title">Quick Actions</h2>
+    <div class="chips">
+      <span class="chip" onclick="openModal('addTaskModal')">+ Task</span>
+      <span class="chip" onclick="openModal('addNoteModal')">+ Note</span>
+      <span class="chip" onclick="openModal('addExpenseModal')">+ Expense</span>
+      <span class="chip" onclick="navigate('ai')">✨ Ask AI</span>
+    </div>
+  </section>
+
+  <!-- TASKS -->
+  <section id="screen-tasks" class="screen">
+    <div class="tasks-header">
+      <div class="view-tabs">
+        <button class="view-tab active" onclick="switchTaskView('list',this)">List</button>
+        <button class="view-tab" onclick="switchTaskView('kanban',this)">Board</button>
+        <button class="view-tab" onclick="switchTaskView('calendar',this)">Calendar</button>
+      </div>
+    </div>
+    <!-- List -->
+    <div class="task-list active" id="taskListView"></div>
+    <!-- Kanban -->
+    <div class="kanban-view" id="kanbanView">
+      <div class="kanban-col">
+        <div class="kanban-col-title">To Do</div>
+        <div id="kanbanTodo"></div>
+      </div>
+      <div class="kanban-col">
+        <div class="kanban-col-title">In Progress</div>
+        <div id="kanbanInProgress"></div>
+      </div>
+      <div class="kanban-col">
+        <div class="kanban-col-title">Done</div>
+        <div id="kanbanDone"></div>
+      </div>
+    </div>
+    <!-- Calendar -->
+    <div class="calendar-view" id="calendarView">
+      <div class="cal-month-nav">
+        <button onclick="changeCalMonth(-1)"><span class="material-symbols-outlined" style="font-size:18px;">chevron_left</span></button>
+        <div class="cal-month-title" id="calMonthTitle"></div>
+        <button onclick="changeCalMonth(1)"><span class="material-symbols-outlined" style="font-size:18px;">chevron_right</span></button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-tasks-today" id="calTasksToday"></div>
+    </div>
+  </section>
+
+  <!-- NOTES -->
+  <section id="screen-notes" class="screen">
+    <div class="notes-list-view" id="notesListView">
+      <div class="notes-search">
+        <span class="material-symbols-outlined">search</span>
+        <input type="text" placeholder="Search notes..." id="notesSearch" oninput="renderNotes()"/>
+      </div>
+      <div id="notesList"></div>
+    </div>
+    <div class="note-editor" id="noteEditor">
+      <div class="editor-header">
+        <button class="icon-btn" onclick="closeNoteEditor()"><span class="material-symbols-outlined">arrow_back</span></button>
+        <input class="editor-title-input" id="editorTitle" placeholder="Title"/>
+        <button class="icon-btn" onclick="saveCurrentNote()" style="color:var(--primary);"><span class="material-symbols-outlined">save</span></button>
+        <button class="icon-btn" onclick="deleteCurrentNote()" style="color:var(--error);"><span class="material-symbols-outlined">delete</span></button>
+      </div>
+      <div style="font-size:11px;color:var(--on-surface-variant);margin-bottom:8px;" id="editorMeta"></div>
+      <textarea class="editor-body" id="editorBody" placeholder="Start writing..."></textarea>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--outline);">
+        <input class="editor-tags-input" id="editorTags" placeholder="Add tags: #work, #ideas"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINANCE -->
+  <section id="screen-finance" class="screen">
+    <div class="balance-card">
+      <div class="balance-label">Total Balance</div>
+      <div class="balance-amount" id="finBalance">$0.00</div>
+      <div class="balance-sub">
+        <div class="balance-sub-item">
+          <span>Income</span>
+          <strong id="finIncome">$0</strong>
+        </div>
+        <div class="balance-sub-item">
+          <span>Expenses</span>
+          <strong id="finExpenses">$0</strong>
+        </div>
+        <div class="balance-sub-item">
+          <span>Saved</span>
+          <strong id="finSaved">$0</strong>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="finProgressFill" style="width:0%"></div></div>
+      <div class="budget-pct" id="finBudgetPct">0% of monthly budget used</div>
+    </div>
+    <div class="finance-tabs">
+      <button class="finance-tab active" onclick="switchFinTab('transactions',this)">Transactions</button>
+      <button class="finance-tab" onclick="switchFinTab('categories',this)">Categories</button>
+    </div>
+    <div id="finTransactions"></div>
+    <div id="finCategories" style="display:none;"></div>
+  </section>
+
+  <!-- GOALS -->
+  <section id="screen-goals" class="screen">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <h2 class="section-title" style="margin-bottom:0;">Active Goals</h2>
+      <button class="btn-text" style="font-size:12px;" onclick="openModal('addGoalModal')">+ Goal</button>
+    </div>
+    <div id="goalsList"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;margin-top:20px;">
+      <h2 class="section-title" style="margin-bottom:0;">Today's Habits</h2>
+      <button class="btn-text" style="font-size:12px;" onclick="openModal('addHabitModal')">+ Habit</button>
+    </div>
+    <div id="habitsList"></div>
+  </section>
+
+  <!-- AI -->
+  <section id="screen-ai" class="screen">
+    <div class="chat-area" id="chatArea">
+      <div class="chat-messages" id="chatMessages">
+        <div class="bubble ai-bubble">
+          <div class="ai-name">✨ Nex AI</div>
+          Hi! I'm Nex, your AI assistant. Ask me anything — tasks, budgets, goals, or just how your day is going!
+        </div>
+      </div>
+    </div>
+    <div class="chat-quick-chips" id="chatQuickChips">
+      <span class="chip" onclick="sendQuickMsg('What should I focus on today?')">Focus today</span>
+      <span class="chip" onclick="sendQuickMsg('Summarize my week')">My week</span>
+      <span class="chip" onclick="sendQuickMsg('Give me budget tips')">Budget tips</span>
+      <span class="chip" onclick="sendQuickMsg('Motivate me!')">Motivate me</span>
+      <span class="chip" onclick="sendQuickMsg('How are my goals going?')">Goal check</span>
+    </div>
+    <div class="chat-input-bar">
+      <input class="chat-input" id="chatInput" placeholder="Ask Nexora anything..." maxlength="500"/>
+      <button class="send-btn" onclick="sendChat()">
+        <span class="material-symbols-outlined">send</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="screen-profile" class="screen">
+    <div class="profile-header">
+      <div class="avatar"><span class="material-symbols-outlined" style="font-size:36px;">person</span></div>
+      <h2 style="font-size:20px;font-weight:700;" id="profileName">Jordan Lee</h2>
+      <p style="font-size:14px;color:var(--on-surface-variant);margin-top:3px;" id="profileEmail">jordan@email.com</p>
+
+    </div>
+    <ul class="profile-list">
+      <li onclick="openProfileSettings('editProfile')">
+        <span class="material-symbols-outlined">person</span> Edit Profile
+        <span class="material-symbols-outlined li-arrow">chevron_right</span>
+      </li>
+
+      <li onclick="openProfileSettings('appearance')">
+        <span class="material-symbols-outlined">palette</span> Theme & Appearance
+        <span class="material-symbols-outlined li-arrow">chevron_right</span>
+      </li>
+      <li onclick="openProfileSettings('notifications')">
+        <span class="material-symbols-outlined">notifications</span> Notifications
+        <span class="material-symbols-outlined li-arrow">chevron_right</span>
+      </li>
+
+      <li onclick="openProfileSettings('privacy')">
+        <span class="material-symbols-outlined">shield</span> Privacy & Data
+        <span class="material-symbols-outlined li-arrow">chevron_right</span>
+      </li>
+
+      <li onclick="openProfileSettings('about')">
+        <span class="material-symbols-outlined">info</span> About Nexora
+        <span class="material-symbols-outlined li-arrow">chevron_right</span>
+      </li>
+    </ul>
+  </section>
+
+</main>
+
+<!-- FAB -->
+<button class="fab" id="fab" aria-label="Add" onclick="fabAction()">
+  <span class="material-symbols-outlined">add</span>
+</button>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" role="navigation">
+  <button class="nav-item active" data-screen="home">
+    <span class="material-symbols-outlined">home</span>
+    Home
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" data-screen="tasks">
+    <span class="material-symbols-outlined">check_circle</span>
+    Tasks
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" data-screen="notes">
+    <span class="material-symbols-outlined">note</span>
+    Notes
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" data-screen="finance">
+    <span class="material-symbols-outlined">account_balance_wallet</span>
+    Finance
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" data-screen="goals">
+    <span class="material-symbols-outlined">flag</span>
+    Goals
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" data-screen="ai">
+    <span class="material-symbols-outlined">auto_awesome</span>
+    AI
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" data-screen="profile">
+    <span class="material-symbols-outlined">person</span>
+    Profile
+    <div class="nav-dot"></div>
+  </button>
+</nav>
+
+<script>
+// ================================================================
+//  STATE — persisted to localStorage
+// ================================================================
+const STORE = {
+  tasks: [],
+  notes: [],
+  transactions: [],
+  goals: [],
+  habits: [],
+  agenda: [],
+  profile: { name: 'Jordan Lee', email: 'jordan@email.com' },
+  settings: {
+    darkMode: false,
+    notifications: true,
+    biometrics: false,
+    budgetAlerts: true,
+    habitReminders: true,
+    weeklyReport: false,
+    monthlyBudget: 5000,
+  }
+};
+
+function load() {
+  try {
+    const saved = localStorage.getItem('nexora_data');
+    if (saved) Object.assign(STORE, JSON.parse(saved));
+  } catch(e) {}
+  // Seed defaults if empty
+  if (!STORE.tasks.length) {
+    STORE.tasks = [
+      { id: uid(), title: 'Finish Q2 report', priority: 'high', due: today(), status: 'todo', done: false },
+      { id: uid(), title: 'Call client', priority: 'med', due: addDays(3), status: 'todo', done: false },
+      { id: uid(), title: 'Review proposal', priority: 'med', due: addDays(5), status: 'inprogress', done: false },
+      { id: uid(), title: 'Design mockups', priority: 'low', due: addDays(7), status: 'inprogress', done: false },
+      { id: uid(), title: 'Send weekly email', priority: 'low', due: today(), status: 'done', done: true },
+      { id: uid(), title: 'Update docs', priority: 'low', due: addDays(-1), status: 'done', done: true },
+    ];
+  }
+  if (!STORE.notes.length) {
+    STORE.notes = [
+      { id: uid(), title: 'Meeting Notes — Client X', body: 'Discussed Q3 roadmap, deliverables, and timeline. Client wants demo by end of month.', tags: ['client','project'], date: daysAgo(3) },
+      { id: uid(), title: 'Q3 Planning Ideas', body: 'Focus on user acquisition. Explore influencer partnerships. Reduce churn by improving onboarding.', tags: ['work'], date: daysAgo(6) },
+      { id: uid(), title: 'Voice: Lecture summary', body: 'Key points from the productivity lecture: time-blocking, batching tasks, eliminating distractions.', tags: ['learning'], date: daysAgo(11) },
+    ];
+  }
+  if (!STORE.transactions.length) {
+    STORE.transactions = [
+      { id: uid(), name: 'Monthly Salary', amount: 120000, type: 'income', category: '💰 Salary', date: daysAgo(20) },
+      { id: uid(), name: 'Rent', amount: 35000, type: 'expense', category: '🏠 Housing', date: daysAgo(18) },
+      { id: uid(), name: 'Groceries', amount: 4500, type: 'expense', category: '🍕 Dining', date: daysAgo(5) },
+      { id: uid(), name: 'Uber/Careem', amount: 800, type: 'expense', category: '🚗 Transport', date: daysAgo(3) },
+      { id: uid(), name: 'Netflix', amount: 1100, type: 'expense', category: '🎮 Entertainment', date: daysAgo(2) },
+      { id: uid(), name: 'Coffee shop', amount: 350, type: 'expense', category: '🍕 Dining', date: today() },
+    ];
+  }
+  if (!STORE.goals.length) {
+    STORE.goals = [
+      { id: uid(), title: 'Run a 5K', emoji: '🏃', progress: 80, deadline: addDays(30) },
+      { id: uid(), title: 'Get promoted', emoji: '💼', progress: 45, deadline: addDays(90) },
+      { id: uid(), title: 'Learn Flutter', emoji: '📚', progress: 60, deadline: addDays(60) },
+    ];
+  }
+  if (!STORE.habits.length) {
+    STORE.habits = [
+      { id: uid(), name: 'Morning meditation', emoji: '🧘', streak: 12, doneToday: true },
+      { id: uid(), name: 'Read 30 minutes', emoji: '📚', streak: 8, doneToday: true },
+      { id: uid(), name: 'Exercise 30 min', emoji: '💪', streak: 5, doneToday: false },
+      { id: uid(), name: 'Drink 8 glasses water', emoji: '💧', streak: 3, doneToday: false },
+    ];
+  }
+  if (!STORE.agenda.length) {
+    STORE.agenda = [
+      { id: uid(), title: 'Team standup', time: '09:00' },
+      { id: uid(), title: 'Lunch with Sam', time: '12:30' },
+      { id: uid(), title: 'Project review', time: '15:00' },
+    ];
+  }
+}
+
+function save() {
+  try { localStorage.setItem('nexora_data', JSON.stringify(STORE)); } catch(e) {}
+}
+
+// ================================================================
+//  UTILS
+// ================================================================
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function today() { return new Date().toISOString().slice(0,10); }
+function addDays(n) {
+  const d = new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10);
+}
+function daysAgo(n) { return addDays(-n); }
+function fmtDate(str) {
+  if (!str) return '';
+  const d = new Date(str+'T00:00:00');
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function fmtCurrency(n) {
+  return '₨' + Math.abs(n).toLocaleString('en-PK',{minimumFractionDigits:0,maximumFractionDigits:0});
+}
+
+// ================================================================
+//  TOAST
+// ================================================================
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ================================================================
+//  MODALS
+// ================================================================
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  // Set default date inputs to today
+  const dateInputs = document.querySelectorAll('#'+id+' input[type=date]');
+  dateInputs.forEach(inp => { if (!inp.value) inp.value = today(); });
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// ================================================================
+//  NAVIGATION
+// ================================================================
+let currentScreen = 'home';
+const fabScreens = { tasks: 'addTaskModal', notes: 'addNoteModal', finance: 'addExpenseModal', goals: 'addGoalOrHabit' };
+const titles = { home:'Nexora', tasks:'Tasks', notes:'Notes', finance:'Finance', goals:'Goals', ai:'Nex AI', profile:'Profile' };
+
+function navigate(screen) {
+  if (screen === currentScreen && screen !== 'home') return;
+  // Reset note editor when leaving notes
+  if (currentScreen === 'notes') closeNoteEditor();
+  currentScreen = screen;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById('screen-'+screen);
+  if (el) el.classList.add('active');
+  const navBtn = document.querySelector(`[data-screen="${screen}"]`);
+  if (navBtn) navBtn.classList.add('active');
+  document.getElementById('screen-title').textContent = titles[screen] || 'Nexora';
+  const fab = document.getElementById('fab');
+  fab.classList.toggle('visible', screen in fabScreens);
+  // Scroll to top
+  const content = document.getElementById('appContent');
+  if (content) content.scrollTop = 0;
+  // Refresh views
+  if (screen === 'home') renderHome();
+  if (screen === 'tasks') renderTasks();
+  if (screen === 'notes') renderNotes();
+  if (screen === 'finance') renderFinance();
+  if (screen === 'goals') renderGoals();
+  // Close notif panel
+  closeNotifPanel();
+}
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => navigate(btn.dataset.screen));
+});
+
+function fabAction() {
+  const s = currentScreen;
+  if (s === 'goals') { showGoalOrHabitPicker(); return; }
+  if (fabScreens[s]) openModal(fabScreens[s]);
+}
+
+function showGoalOrHabitPicker() {
+  // Simple approach: open a tiny choice
+  const choice = confirm('Add a Goal?\n(Cancel = Add a Habit)');
+  openModal(choice ? 'addGoalModal' : 'addHabitModal');
+}
+
+// ================================================================
+//  THEME
+// ================================================================
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  const dark = document.body.dataset.theme !== 'dark';
+  document.body.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('#theme-toggle .material-symbols-outlined').textContent = dark ? 'light_mode' : 'dark_mode';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0f172a' : '#f1f5f9');
+  STORE.settings.darkMode = dark;
+  save();
+});
+
+// ================================================================
+//  NOTIFICATIONS
+// ================================================================
+document.getElementById('notifBtn').addEventListener('click', () => {
+  const panel = document.getElementById('notifPanel');
+  panel.classList.toggle('open');
+  document.querySelector('.notif-badge').style.display = 'none';
+});
+function closeNotifPanel() {
+  document.getElementById('notifPanel').classList.remove('open');
+}
+document.addEventListener('click', e => {
+  const panel = document.getElementById('notifPanel');
+  const btn = document.getElementById('notifBtn');
+  if (!panel.contains(e.target) && !btn.contains(e.target)) closeNotifPanel();
+});
+
+// ================================================================
+//  HOME
+// ================================================================
+function renderHome() {
+  // Greeting
+  const h = new Date().getHours();
+  const g = h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  document.getElementById('greeting').textContent = g + ' 👋';
+  // AI Insight
+  const pending = STORE.tasks.filter(t=>!t.done).length;
+  const todayTasks = STORE.tasks.filter(t=>t.due===today()&&!t.done).length;
+  const insights = [
+    `You have ${todayTasks} task${todayTasks!==1?'s':''} due today and ${pending} total pending. ${pending>5?'Consider prioritizing!':'You\'re doing great!'}`,
+    `Your habit streak average is ${Math.round(STORE.habits.reduce((a,h)=>a+h.streak,0)/Math.max(1,STORE.habits.length))} days — keep it up!`,
+    `Goals progress: you're averaging ${Math.round(STORE.goals.reduce((a,g)=>a+g.progress,0)/Math.max(1,STORE.goals.length))}% across all your goals.`,
+    `You have ${STORE.notes.length} notes saved. Consider reviewing them for inspiration.`,
+  ];
+  document.getElementById('aiInsight').textContent = insights[new Date().getDate() % insights.length];
+  // Agenda
+  const list = document.getElementById('agendaList');
+  const sorted = [...STORE.agenda].sort((a,b)=>a.time.localeCompare(b.time));
+  if (!sorted.length) {
+    list.innerHTML = '<div style="color:var(--on-surface-variant);font-size:13px;margin-bottom:16px;">No events today. Tap + Add to schedule.</div>';
+  } else {
+    list.innerHTML = sorted.map(ev => `
+      <div class="agenda-item">
+        <span class="agenda-time">${formatTime(ev.time)}</span>
+        <span class="agenda-dot"></span>
+        <span class="agenda-title">${ev.title}</span>
+        <button class="agenda-delete" onclick="deleteAgenda('${ev.id}')">×</button>
+      </div>`).join('');
+  }
+  // Stats
+  const todaySpent = STORE.transactions.filter(t=>t.date===today()&&t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  const avgGoal = STORE.goals.length ? Math.round(STORE.goals.reduce((a,g)=>a+g.progress,0)/STORE.goals.length) : 0;
+  document.getElementById('statTasks').textContent = todayTasks + ' due';
+  document.getElementById('statGoals').textContent = avgGoal + '%';
+  document.getElementById('statSpent').textContent = fmtCurrency(todaySpent);
+}
+
+function formatTime(t) {
+  if (!t) return '';
+  const [h,m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  return (h%12||12) + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+}
+function submitAgenda() {
+  const title = document.getElementById('agendaTitleInput').value.trim();
+  if (!title) { showToast('Please enter an event title'); return; }
+  const time = document.getElementById('agendaTimeInput').value || '09:00';
+  STORE.agenda.push({ id: uid(), title, time });
+  save(); closeModal('addAgendaModal');
+  document.getElementById('agendaTitleInput').value = '';
+  document.getElementById('agendaTimeInput').value = '';
+  renderHome(); showToast('Event added!');
+}
+function deleteAgenda(id) {
+  STORE.agenda = STORE.agenda.filter(a=>a.id!==id);
+  save(); renderHome();
+}
+
+// ================================================================
+//  TASKS
+// ================================================================
+let calMonth = new Date().getMonth();
+let calYear = new Date().getFullYear();
+let currentGoalId = null;
+
+function renderTasks() {
+  renderTaskList(); renderKanban(); renderCalendar();
+}
+
+function renderTaskList() {
+  const c = document.getElementById('taskListView');
+  const tasks = [...STORE.tasks].sort((a,b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    const pri = {high:0,med:1,low:2};
+    return pri[a.priority]-pri[b.priority];
+  });
+  if (!tasks.length) {
+    c.innerHTML = `<div class="empty-state"><span class="material-symbols-outlined">check_circle</span><p>No tasks yet. Tap + to add your first task!</p></div>`;
+    return;
+  }
+  c.innerHTML = tasks.map(t => `
+    <div class="task-item" id="ti-${t.id}">
+      <div class="task-checkbox ${t.done?'checked':''}" onclick="toggleTask('${t.id}')">
+        ${t.done?'✓':''}
+      </div>
+      <div class="task-text">
+        <div class="task-title ${t.done?'done-text':''}">${t.title}</div>
+        <div class="task-meta">
+          <span class="task-priority priority-${t.priority}">${t.priority.toUpperCase()}</span>
+          ${t.due?' · Due '+fmtDate(t.due):''}
+          ${t.status==='inprogress'?' · 🔄 In Progress':''}
+        </div>
+      </div>
+      <button class="task-delete-btn" onclick="deleteTask('${t.id}')">
+        <span class="material-symbols-outlined" style="font-size:18px;">delete_outline</span>
+      </button>
+    </div>`).join('');
+}
+
+function renderKanban() {
+  const cols = { todo: document.getElementById('kanbanTodo'), inprogress: document.getElementById('kanbanInProgress'), done: document.getElementById('kanbanDone') };
+  Object.values(cols).forEach(c => c.innerHTML = '');
+  STORE.tasks.forEach(t => {
+    const col = cols[t.status] || cols.todo;
+    const cls = t.done ? 'done-card' : (t.priority==='high' ? 'urgent' : '');
+    col.innerHTML += `<div class="kanban-card ${cls}">${t.title}${t.due?`<div class="kanban-due">Due ${fmtDate(t.due)}</div>`:''}</div>`;
+  });
+  Object.values(cols).forEach(c => { if (!c.innerHTML) c.innerHTML = '<div style="font-size:12px;color:var(--on-surface-variant);padding:6px 0;">Empty</div>'; });
+}
+
+function renderCalendar() {
+  const grid = document.getElementById('calGrid');
+  const title = document.getElementById('calMonthTitle');
+  const d = new Date(calYear, calMonth, 1);
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  title.textContent = monthNames[calMonth] + ' ' + calYear;
+  const days = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  let html = days.map(d=>`<div class="cal-header">${d}</div>`).join('');
+  const firstDay = d.getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const prevDays = new Date(calYear, calMonth, 0).getDate();
+  const todayStr = today();
+  // Task dates set
+  const taskDates = new Set(STORE.tasks.filter(t=>!t.done).map(t=>t.due));
+  // Prev month padding
+  for (let i=firstDay-1; i>=0; i--) {
+    html += `<div class="cal-day other-month">${prevDays-i}</div>`;
+  }
+  for (let day=1; day<=daysInMonth; day++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isToday = dateStr === todayStr;
+    const hasTask = taskDates.has(dateStr);
+    html += `<div class="cal-day ${isToday?'today':''} ${hasTask?'has-task':''}" onclick="calDayClick('${dateStr}')">${day}</div>`;
+  }
+  grid.innerHTML = html;
+  // Today tasks
+  const cal = document.getElementById('calTasksToday');
+  const todayTasks = STORE.tasks.filter(t=>t.due===todayStr&&!t.done);
+  if (todayTasks.length) {
+    cal.innerHTML = `<h2 class="section-title" style="margin-top:14px;">Due Today</h2>` +
+      todayTasks.map(t=>`<div class="task-item"><div class="task-checkbox ${t.done?'checked':''}" onclick="toggleTask('${t.id}');renderCalendar();">${t.done?'✓':''}</div><div class="task-text"><div class="task-title">${t.title}</div></div></div>`).join('');
+  } else cal.innerHTML = '';
+}
+
+function changeCalMonth(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth=0; calYear++; }
+  if (calMonth < 0) { calMonth=11; calYear--; }
+  renderCalendar();
+}
+function calDayClick(dateStr) {
+  const tasks = STORE.tasks.filter(t=>t.due===dateStr);
+  const cal = document.getElementById('calTasksToday');
+  if (tasks.length) {
+    cal.innerHTML = `<h2 class="section-title" style="margin-top:14px;">Tasks on ${fmtDate(dateStr)}</h2>` +
+      tasks.map(t=>`<div class="task-item"><div class="task-checkbox ${t.done?'checked':''}" onclick="toggleTask('${t.id}');renderCalendar();">${t.done?'✓':''}</div><div class="task-text"><div class="task-title ${t.done?'done-text':''}">${t.title}</div></div></div>`).join('');
+  } else {
+    cal.innerHTML = `<div style="text-align:center;padding:16px;color:var(--on-surface-variant);font-size:13px;">No tasks on ${fmtDate(dateStr)}</div>`;
+  }
+}
+
+function switchTaskView(view, btn) {
+  document.querySelectorAll('.view-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('taskListView').classList.toggle('active', view==='list');
+  document.getElementById('kanbanView').classList.toggle('active', view==='kanban');
+  document.getElementById('calendarView').classList.toggle('active', view==='calendar');
+}
+
+function toggleTask(id) {
+  const t = STORE.tasks.find(t=>t.id===id);
+  if (!t) return;
+  t.done = !t.done;
+  t.status = t.done ? 'done' : 'todo';
+  save(); renderTasks();
+  if (currentScreen==='tasks') {} 
+  showToast(t.done ? '✅ Task complete!' : 'Task marked incomplete');
+  renderHome();
+}
+function deleteTask(id) {
+  STORE.tasks = STORE.tasks.filter(t=>t.id!==id);
+  save(); renderTasks(); renderHome(); showToast('Task deleted');
+}
+function submitTask() {
+  const title = document.getElementById('taskTitleInput').value.trim();
+  if (!title) { showToast('Please enter a task title'); return; }
+  const priority = document.getElementById('taskPriorityInput').value;
+  const due = document.getElementById('taskDueInput').value;
+  const status = document.getElementById('taskStatusInput').value;
+  STORE.tasks.push({ id:uid(), title, priority, due, status, done: status==='done' });
+  save(); closeModal('addTaskModal');
+  document.getElementById('taskTitleInput').value = '';
+  renderTasks(); renderHome(); showToast('Task added!');
+}
+
+// ================================================================
+//  NOTES
+// ================================================================
+let editingNoteId = null;
+
+function renderNotes() {
+  const query = document.getElementById('notesSearch').value.toLowerCase();
+  const list = document.getElementById('notesList');
+  let notes = STORE.notes.filter(n =>
+    n.title.toLowerCase().includes(query) ||
+    n.body.toLowerCase().includes(query) ||
+    n.tags.some(t=>t.toLowerCase().includes(query))
+  ).sort((a,b)=>b.date.localeCompare(a.date));
+  if (!notes.length) {
+    list.innerHTML = `<div class="empty-state"><span class="material-symbols-outlined">note</span><p>${query?'No notes match your search.':'No notes yet. Tap + to create one!'}</p></div>`;
+    return;
+  }
+  list.innerHTML = notes.map(n=>`
+    <div class="note-card" onclick="openNote('${n.id}')">
+      <div class="note-title">${n.title}</div>
+      <div class="note-preview">${n.body}</div>
+      <div class="note-meta">
+        ${n.tags.map(t=>`<span class="note-tag">#${t}</span>`).join('')}
+        <span>${fmtDate(n.date)}</span>
+      </div>
+    </div>`).join('');
+}
+
+function openNote(id) {
+  const n = STORE.notes.find(n=>n.id===id);
+  if (!n) return;
+  editingNoteId = id;
+  document.getElementById('editorTitle').value = n.title;
+  document.getElementById('editorBody').value = n.body;
+  document.getElementById('editorTags').value = n.tags.map(t=>'#'+t).join(', ');
+  document.getElementById('editorMeta').textContent = 'Last edited ' + fmtDate(n.date);
+  document.getElementById('notesListView').style.display = 'none';
+  document.getElementById('noteEditor').classList.add('active');
+}
+function closeNoteEditor() {
+  editingNoteId = null;
+  document.getElementById('notesListView').style.display = '';
+  document.getElementById('noteEditor').classList.remove('active');
+}
+function saveCurrentNote() {
+  const title = document.getElementById('editorTitle').value.trim();
+  const body = document.getElementById('editorBody').value.trim();
+  const tags = document.getElementById('editorTags').value
+    .split(',').map(t=>t.trim().replace(/^#/,'')).filter(Boolean);
+  if (!title) { showToast('Please add a title'); return; }
+  const n = STORE.notes.find(n=>n.id===editingNoteId);
+  if (n) { n.title=title; n.body=body; n.tags=tags; n.date=today(); }
+  save(); closeNoteEditor(); renderNotes(); showToast('Note saved!');
+}
+function deleteCurrentNote() {
+  if (!confirm('Delete this note?')) return;
+  STORE.notes = STORE.notes.filter(n=>n.id!==editingNoteId);
+  save(); closeNoteEditor(); renderNotes(); showToast('Note deleted');
+}
+function submitNote() {
+  const title = document.getElementById('noteTitleInput').value.trim();
+  if (!title) { showToast('Please enter a title'); return; }
+  const body = document.getElementById('noteBodyInput').value.trim();
+  const tags = document.getElementById('noteTagsInput').value
+    .split(',').map(t=>t.trim().replace(/^#/,'')).filter(Boolean);
+  STORE.notes.unshift({ id:uid(), title, body, tags, date:today() });
+  save(); closeModal('addNoteModal');
+  document.getElementById('noteTitleInput').value='';
+  document.getElementById('noteBodyInput').value='';
+  document.getElementById('noteTagsInput').value='';
+  renderNotes(); showToast('Note saved!');
+}
+
+// ================================================================
+//  FINANCE
+// ================================================================
+let finTab = 'transactions';
+function renderFinance() {
+  const txns = STORE.transactions;
+  const totalIncome = txns.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const totalExpense = txns.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  const balance = totalIncome - totalExpense;
+  const saved = totalIncome - totalExpense;
+  const budget = STORE.settings.monthlyBudget || 150000;
+  const pct = Math.min(100,Math.round(totalExpense/budget*100));
+  document.getElementById('finBalance').textContent = (balance>=0?'+':'-') + fmtCurrency(Math.abs(balance));
+  document.getElementById('finIncome').textContent = fmtCurrency(totalIncome);
+  document.getElementById('finExpenses').textContent = fmtCurrency(totalExpense);
+  document.getElementById('finSaved').textContent = fmtCurrency(Math.max(0,saved));
+  document.getElementById('finProgressFill').style.width = pct+'%';
+  document.getElementById('finBudgetPct').textContent = pct+'% of monthly budget used';
+  if (finTab==='transactions') renderTransactions();
+  else renderCategories();
+}
+function renderTransactions() {
+  const c = document.getElementById('finTransactions');
+  const sorted = [...STORE.transactions].sort((a,b)=>b.date.localeCompare(a.date));
+  if (!sorted.length) { c.innerHTML='<div class="empty-state"><span class="material-symbols-outlined">account_balance_wallet</span><p>No transactions yet</p></div>'; return; }
+  c.innerHTML = sorted.map(t=>`
+    <div class="transaction-item">
+      <div class="txn-icon" style="background:${t.type==='income'?'rgba(16,185,129,0.12)':'rgba(239,68,68,0.1)'};">
+        ${t.category.split(' ')[0]}
+      </div>
+      <div class="txn-info">
+        <div class="txn-name">${t.name}</div>
+        <div class="txn-date">${t.category} · ${fmtDate(t.date)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="txn-amount ${t.type}">${t.type==='income'?'+':'-'}${fmtCurrency(t.amount)}</div>
+        <button onclick="deleteTxn('${t.id}')" style="border:none;background:none;cursor:pointer;color:var(--on-surface-variant);font-size:18px;padding:4px;">×</button>
+      </div>
+    </div>`).join('');
+}
+function renderCategories() {
+  const c = document.getElementById('finCategories');
+  const expenses = STORE.transactions.filter(t=>t.type==='expense');
+  const total = expenses.reduce((a,t)=>a+t.amount,0)||1;
+  const catMap = {};
+  expenses.forEach(t=>{ catMap[t.category]=(catMap[t.category]||0)+t.amount; });
+  const cats = Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+  const colors = ['#f97316','#4f46e5','#14b8a6','#8b5cf6','#ef4444','#10b981','#3b82f6'];
+  c.innerHTML = cats.map(([cat,amt],i)=>{
+    const pct = Math.round(amt/total*100);
+    return `<div class="category-item">
+      <span style="min-width:90px;font-size:13px;">${cat}</span>
+      <div class="category-bar"><span style="width:${pct}%;background:${colors[i%colors.length]};"></span></div>
+      <span style="font-size:13px;font-weight:600;min-width:36px;text-align:right;">${pct}%</span>
+    </div>`;
+  }).join('');
+  if (!cats.length) c.innerHTML = '<div class="empty-state"><p>No expense data</p></div>';
+}
+function switchFinTab(tab, btn) {
+  finTab = tab;
+  document.querySelectorAll('.finance-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('finTransactions').style.display = tab==='transactions'?'':'none';
+  document.getElementById('finCategories').style.display = tab==='categories'?'':'none';
+  renderFinance();
+}
+function submitExpense() {
+  const name = document.getElementById('expenseNameInput').value.trim();
+  const amount = parseFloat(document.getElementById('expenseAmountInput').value);
+  if (!name || isNaN(amount) || amount<=0) { showToast('Please fill all fields correctly'); return; }
+  const type = document.getElementById('expenseTypeInput').value;
+  const category = document.getElementById('expenseCategoryInput').value;
+  STORE.transactions.unshift({ id:uid(), name, amount, type, category, date:today() });
+  save(); closeModal('addExpenseModal');
+  document.getElementById('expenseNameInput').value='';
+  document.getElementById('expenseAmountInput').value='';
+  renderFinance(); renderHome(); showToast(`${type==='income'?'Income':'Expense'} added!`);
+}
+function deleteTxn(id) {
+  STORE.transactions = STORE.transactions.filter(t=>t.id!==id);
+  save(); renderFinance(); renderHome();
+}
+
+// ================================================================
+//  GOALS & HABITS
+// ================================================================
+function renderGoals() {
+  const gl = document.getElementById('goalsList');
+  if (!STORE.goals.length) {
+    gl.innerHTML = '<div class="empty-state"><span class="material-symbols-outlined">flag</span><p>No goals yet. Tap + to add one!</p></div>';
+  } else {
+    gl.innerHTML = STORE.goals.map(g=>`
+      <div class="goal-item">
+        <div class="goal-header">
+          <span class="goal-name">${g.emoji} ${g.title}</span>
+          <span class="goal-pct">${g.progress}%</span>
+        </div>
+        <div class="goal-bar"><div class="goal-bar-fill" style="width:${g.progress}%"></div></div>
+        <div class="goal-deadline">${g.deadline?'Due '+fmtDate(g.deadline):''}</div>
+        <div class="goal-actions">
+          <button class="goal-btn" onclick="openGoalProgress('${g.id}')">📈 Update</button>
+          <button class="goal-btn" onclick="deleteGoal('${g.id}')">🗑️ Remove</button>
+        </div>
+      </div>`).join('');
+  }
+  // Habits
+  const hl = document.getElementById('habitsList');
+  if (!STORE.habits.length) {
+    hl.innerHTML = '<div class="empty-state"><span class="material-symbols-outlined">fitness_center</span><p>No habits yet. Tap + to add one!</p></div>';
+  } else {
+    hl.innerHTML = STORE.habits.map(h=>`
+      <div class="habit-item">
+        <div class="habit-check ${h.doneToday?'done':''}" onclick="toggleHabit('${h.id}')">
+          ${h.doneToday?'✓':''}
+        </div>
+        <span class="habit-name">${h.emoji} ${h.name}</span>
+        <span class="streak">🔥 ${h.streak}</span>
+        <button onclick="deleteHabit('${h.id}')" style="border:none;background:none;cursor:pointer;color:var(--on-surface-variant);font-size:18px;margin-left:4px;">×</button>
+      </div>`).join('');
+  }
+}
+
+function submitGoal() {
+  const title = document.getElementById('goalTitleInput').value.trim();
+  if (!title) { showToast('Please enter a goal title'); return; }
+  const emoji = document.getElementById('goalEmojiInput').value.trim() || '🎯';
+  const deadline = document.getElementById('goalDeadlineInput').value;
+  STORE.goals.push({ id:uid(), title, emoji, progress:0, deadline });
+  save(); closeModal('addGoalModal');
+  document.getElementById('goalTitleInput').value='';
+  document.getElementById('goalEmojiInput').value='';
+  renderGoals(); showToast('Goal added!');
+}
+function deleteGoal(id) {
+  STORE.goals = STORE.goals.filter(g=>g.id!==id);
+  save(); renderGoals(); showToast('Goal removed');
+}
+function openGoalProgress(id) {
+  currentGoalId = id;
+  const g = STORE.goals.find(g=>g.id===id);
+  if (!g) return;
+  document.getElementById('progressSlider').value = g.progress;
+  document.getElementById('progressLabel').textContent = g.progress;
+  openModal('goalProgressModal');
+}
+function saveGoalProgress() {
+  const g = STORE.goals.find(g=>g.id===currentGoalId);
+  if (!g) return;
+  g.progress = parseInt(document.getElementById('progressSlider').value);
+  save(); closeModal('goalProgressModal'); renderGoals();
+  showToast(g.progress===100 ? '🎉 Goal completed!' : 'Progress updated!');
+}
+function toggleHabit(id) {
+  const h = STORE.habits.find(h=>h.id===id);
+  if (!h) return;
+  h.doneToday = !h.doneToday;
+  if (h.doneToday) h.streak++;
+  else h.streak = Math.max(0, h.streak-1);
+  save(); renderGoals();
+  showToast(h.doneToday ? '🔥 Habit done! Streak: '+h.streak : 'Habit unmarked');
+}
+function submitHabit() {
+  const name = document.getElementById('habitNameInput').value.trim();
+  if (!name) { showToast('Please enter a habit name'); return; }
+  const emoji = document.getElementById('habitEmojiInput').value.trim() || '⭐';
+  STORE.habits.push({ id:uid(), name, emoji, streak:0, doneToday:false });
+  save(); closeModal('addHabitModal');
+  document.getElementById('habitNameInput').value='';
+  document.getElementById('habitEmojiInput').value='';
+  renderGoals(); showToast('Habit added!');
+}
+function deleteHabit(id) {
+  STORE.habits = STORE.habits.filter(h=>h.id!==id);
+  save(); renderGoals();
+}
+
+// ================================================================
+//  AI CHAT
+// ================================================================
+function getContext() {
+  const pending = STORE.tasks.filter(t=>!t.done).length;
+  const todayDue = STORE.tasks.filter(t=>t.due===today()&&!t.done).length;
+  const income = STORE.transactions.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const expenses = STORE.transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  const habitsDone = STORE.habits.filter(h=>h.doneToday).length;
+  const avgGoal = STORE.goals.length ? Math.round(STORE.goals.reduce((a,g)=>a+g.progress,0)/STORE.goals.length) : 0;
+  return `User context: ${pending} pending tasks (${todayDue} due today), income $${income}, expenses $${expenses}, ${habitsDone}/${STORE.habits.length} habits done today, goals avg ${avgGoal}%, ${STORE.notes.length} notes.`;
+}
+
+const AI_RESPONSES = {
+  focus: n=>`Based on your data, I recommend:\n1. Finish your ${n} task${n!==1?'s':''} due today first\n2. Block focused work time in the morning\n3. Do your remaining habits before evening\n\nYou've got this! 💪`,
+  budget: (inc,exp)=>`Your budget looks like this:\n• Income: $${inc.toLocaleString()}\n• Expenses: $${exp.toLocaleString()}\n• Saved: $${Math.max(0,inc-exp).toLocaleString()}\n\nTip: Try the 50/30/20 rule — 50% needs, 30% wants, 20% savings.`,
+  motivate: ()=>['You\'re making real progress — every small step counts! 🌟','Hard days build strong people. You\'re crushing it! 💪','Focus on progress, not perfection. You\'re doing amazing! 🎯','Your future self will thank you for what you do today! 🚀'][Math.floor(Math.random()*4)],
+  week: (tasks,habits)=>`Weekly summary:\n✅ ${tasks} tasks completed\n🔥 Habits done: ${habits}/${STORE.habits.length} today\n📈 Goals progressing well\n\nGreat week! Keep the momentum going.`,
+  goals: avg=>`Your goals are at an average of ${avg}% completion.\n${avg>=75?'🎉 Amazing progress!':avg>=50?'💪 Solid progress, keep pushing!':'🌱 Good start — try to make daily progress.'}\n\nTip: Break big goals into weekly milestones.`,
+};
+
+function getAIReply(msg) {
+  const lower = msg.toLowerCase();
+  const todayDue = STORE.tasks.filter(t=>t.due===today()&&!t.done).length;
+  const inc = STORE.transactions.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const exp = STORE.transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  const doneTasks = STORE.tasks.filter(t=>t.done).length;
+  const doneHabits = STORE.habits.filter(h=>h.doneToday).length;
+  const avgGoal = STORE.goals.length?Math.round(STORE.goals.reduce((a,g)=>a+g.progress,0)/STORE.goals.length):0;
+  if (lower.includes('focus')||lower.includes('today')||lower.includes('priorit')) return AI_RESPONSES.focus(todayDue);
+  if (lower.includes('budget')||lower.includes('money')||lower.includes('financ')||lower.includes('spend')) return AI_RESPONSES.budget(inc,exp);
+  if (lower.includes('motiv')||lower.includes('inspir')||lower.includes('encour')) return AI_RESPONSES.motivate();
+  if (lower.includes('week')||lower.includes('summar')||lower.includes('review')) return AI_RESPONSES.week(doneTasks,doneHabits);
+  if (lower.includes('goal')) return AI_RESPONSES.goals(avgGoal);
+  if (lower.includes('habit')) return `You've completed ${doneHabits} of ${STORE.habits.length} habits today.\n${STORE.habits.filter(h=>!h.doneToday).map(h=>h.emoji+' '+h.name).join(', ')||'All done!'}\n\nTop streak: ${Math.max(...STORE.habits.map(h=>h.streak),0)} days 🔥`;
+  if (lower.includes('task')||lower.includes('todo')) return `You have ${STORE.tasks.filter(t=>!t.done).length} pending tasks.\n${todayDue>0?`⚠️ ${todayDue} due today!`:' You\'re on track!'}\nHigh priority: ${STORE.tasks.filter(t=>t.priority==='high'&&!t.done).map(t=>t.title).join(', ')||'None'}`;
+  if (lower.includes('note')) return `You have ${STORE.notes.length} saved notes.\n${STORE.notes[0]?`Latest: "${STORE.notes[0].title}"`:''}\nKeep capturing your ideas — they add up!`;
+  if (lower.includes('hello')||lower.includes('hi ')||lower.includes('hey')) return `Hey! I'm Nex, your AI assistant 😊\nI can help you with:\n• Daily focus planning\n• Budget analysis\n• Goal tracking\n• Habit motivation\n\nWhat would you like to explore?`;
+  // Generic smart response
+  const generics = [
+    `Great question! Based on your current data:\n• ${STORE.tasks.filter(t=>!t.done).length} tasks pending\n• Goals at ${avgGoal}% avg\n• ${doneHabits}/${STORE.habits.length} habits done\n\nI'm here to help you stay on track!`,
+    `I'm analyzing your productivity patterns...\n\nYou seem most active in the mornings. Consider scheduling your hardest tasks then for maximum output! ⚡`,
+    `Here's a tip based on your goals:\nFocus on your ${STORE.goals[0]?.title||'top goal'} this week — you're at ${STORE.goals[0]?.progress||0}%. Small daily actions add up fast! 📈`,
+  ];
+  return generics[Math.floor(Math.random()*generics.length)];
+}
+
+function appendBubble(msg, type) {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'bubble ' + (type==='user'?'user':'ai-bubble');
+  if (type==='ai') div.innerHTML = `<div class="ai-name">✨ Nex AI</div>${msg.replace(/\n/g,'<br>')}`;
+  else div.textContent = msg;
+  msgs.appendChild(div);
+  const area = document.getElementById('chatArea');
+  setTimeout(()=>area.scrollTop=area.scrollHeight, 50);
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'bubble ai-bubble'; div.id = 'typingIndicator';
+  div.innerHTML = `<div class="ai-name">✨ Nex AI</div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  msgs.appendChild(div);
+  const area = document.getElementById('chatArea');
+  setTimeout(()=>area.scrollTop=area.scrollHeight, 50);
+}
+function hideTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  appendBubble(msg, 'user');
+  showTyping();
+  setTimeout(() => {
+    hideTyping();
+    appendBubble(getAIReply(msg), 'ai');
+  }, 800 + Math.random()*600);
+}
+function sendQuickMsg(msg) {
+  document.getElementById('chatInput').value = msg;
+  sendChat();
+}
+document.getElementById('chatInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendChat();
+});
+
+// ================================================================
+//  PROFILE
+// ================================================================
+function renderProfile() {
+  document.getElementById('profileName').textContent = STORE.profile.name;
+  document.getElementById('profileEmail').textContent = STORE.profile.email;
+}
+
+const settingsContent = {
+  editProfile: () => {
+    document.getElementById('profileNameInput').value = STORE.profile.name;
+    document.getElementById('profileEmailInput').value = STORE.profile.email;
+    openModal('editProfileModal');
+    return '';
+  },
+
+  appearance: () => `
+    <div class="settings-section">
+      <div class="settings-section-title">Theme</div>
+      <div class="settings-item">
+        <span class="material-symbols-outlined" style="color:var(--primary)">dark_mode</span>
+        <label for="darkToggle">Dark Mode</label>
+        <label class="toggle">
+          <input type="checkbox" id="darkToggle" ${STORE.settings.darkMode?'checked':''} onchange="toggleDark(this.checked)"/>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>`,
+  notifications: () => `
+    <div class="settings-section">
+      <div class="settings-section-title">Alerts</div>
+      <div class="settings-item">
+        <span class="material-symbols-outlined" style="color:var(--primary)">notifications</span>
+        <label for="notifToggle">Push Notifications</label>
+        <label class="toggle">
+          <input type="checkbox" id="notifToggle" ${STORE.settings.notifications?'checked':''} onchange="saveSetting('notifications',this.checked)"/>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="settings-item">
+        <span class="material-symbols-outlined" style="color:var(--primary)">fitness_center</span>
+        <label for="habitRem">Habit Reminders</label>
+        <label class="toggle">
+          <input type="checkbox" id="habitRem" ${STORE.settings.habitReminders?'checked':''} onchange="saveSetting('habitReminders',this.checked)"/>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="settings-item">
+        <span class="material-symbols-outlined" style="color:var(--primary)">account_balance_wallet</span>
+        <label for="budgetAlert">Budget Alerts</label>
+        <label class="toggle">
+          <input type="checkbox" id="budgetAlert" ${STORE.settings.budgetAlerts?'checked':''} onchange="saveSetting('budgetAlerts',this.checked)"/>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="settings-item">
+        <span class="material-symbols-outlined" style="color:var(--primary)">summarize</span>
+        <label for="weekRep">Weekly Report</label>
+        <label class="toggle">
+          <input type="checkbox" id="weekRep" ${STORE.settings.weeklyReport?'checked':''} onchange="saveSetting('weeklyReport',this.checked)"/>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>`,
+
+  privacy: () => `
+    <div class="settings-section">
+      <div class="settings-section-title">Your Data</div>
+      <div class="settings-item" onclick="exportData()" style="cursor:pointer;">
+        <span class="material-symbols-outlined" style="color:var(--primary)">download</span>
+        <label>Export My Data</label>
+        <span class="material-symbols-outlined" style="margin-left:auto;color:var(--on-surface-variant);">chevron_right</span>
+      </div>
+      <div class="settings-item" onclick="clearAllData()" style="cursor:pointer;">
+        <span class="material-symbols-outlined" style="color:var(--error)">delete_forever</span>
+        <label style="color:var(--error)">Delete All Data</label>
+      </div>
+    </div>`,
+
+  about: () => `
+    <div style="text-align:center;padding:20px 0;">
+      <div class="logo-mark" style="width:64px;height:64px;border-radius:20px;margin:0 auto 16px;font-size:28px;">N</div>
+      <div style="font-size:22px;font-weight:800;margin-bottom:4px;">Nexora</div>
+      <div style="font-size:13px;color:var(--on-surface-variant);">Version 2.0.0 · Build 2024</div>
+      <div style="font-size:13px;color:var(--on-surface-variant);margin-top:4px;">Your AI-powered personal OS</div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Legal</div>
+      <div class="settings-item" style="cursor:pointer;"><span class="material-symbols-outlined" style="color:var(--primary)">policy</span><label>Privacy Policy</label></div>
+      <div class="settings-item" style="cursor:pointer;"><span class="material-symbols-outlined" style="color:var(--primary)">gavel</span><label>Terms of Service</label></div>
+      <div class="settings-item" style="cursor:pointer;"><span class="material-symbols-outlined" style="color:var(--primary)">description</span><label>Open Source Licenses</label></div>
+    </div>`,
+};
+
+function openProfileSettings(key) {
+  if (key === 'editProfile') {
+    settingsContent.editProfile();
+    return;
+  }
+  const content = settingsContent[key] ? settingsContent[key]() : '';
+  document.getElementById('settingsTitle').textContent = {
+    appearance:'Appearance',
+    notifications:'Notifications',
+    privacy:'Privacy & Data', about:'About'
+  }[key] || 'Settings';
+  document.getElementById('settingsBody').innerHTML = content;
+  document.getElementById('settingsPanel').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('settingsPanel').classList.remove('open');
+}
+function toggleDark(checked) {
+  STORE.settings.darkMode = checked;
+  document.body.dataset.theme = checked ? 'dark' : 'light';
+  document.documentElement.dataset.theme = checked ? 'dark' : 'light';
+  document.querySelector('#theme-toggle .material-symbols-outlined').textContent = checked ? 'light_mode' : 'dark_mode';
+  save();
+}
+function saveSetting(key, val) {
+  STORE.settings[key] = val;
+  save(); showToast('Setting saved');
+}
+function saveProfile() {
+  const name = document.getElementById('profileNameInput').value.trim();
+  const email = document.getElementById('profileEmailInput').value.trim();
+  if (!name) { showToast('Please enter your name'); return; }
+  STORE.profile.name = name;
+  STORE.profile.email = email;
+  save(); closeModal('editProfileModal'); renderProfile(); showToast('Profile updated!');
+}
+function exportData() {
+  const json = JSON.stringify(STORE, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'nexora-data.json';
+  a.click();
+  showToast('Data exported!');
+}
+function clearAllData() {
+  if (!confirm('Delete ALL data? This cannot be undone.')) return;
+  localStorage.removeItem('nexora_data');
+  location.reload();
+}
+
+// ================================================================
+//  INIT
+// ================================================================
+load();
+// Apply saved dark mode
+if (STORE.settings.darkMode) {
+  document.body.dataset.theme = 'dark';
+  document.documentElement.dataset.theme = 'dark';
+  document.querySelector('#theme-toggle .material-symbols-outlined').textContent = 'light_mode';
+}
+renderHome();
+renderProfile();
+
+// Prevent context menu & pull-to-refresh
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.body.style.overscrollBehavior = 'none';
+</script>
+
+<script>
+// ===================== PWA / INSTALL LOGIC =====================
+let deferredInstallPrompt = null;
+const headerInstallBtn = document.getElementById('headerInstallBtn');
+
+function showHeaderInstallBtn() {
+  if (window.matchMedia('(display-mode: standalone)').matches) {
+    headerInstallBtn.style.display = 'none';
+  }
+}
+
+async function triggerInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (outcome === 'accepted') {
+      showToast('Nexora installed! 🎉');
+      headerInstallBtn.style.display = 'none';
+    }
+  } else {
+    showToast('Tap Share → "Add to Home Screen" to install');
+  }
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+
+headerInstallBtn.addEventListener('click', triggerInstall);
+
+// Hide install button if already installed/standalone
+showHeaderInstallBtn();
+
+window.addEventListener('appinstalled', () => {
+  showToast('Nexora installed successfully! 🎉');
+  headerInstallBtn.style.display = 'none';
+});
+
+// ===================== SERVICE WORKER =====================
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
+
